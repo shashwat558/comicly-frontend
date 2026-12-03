@@ -115,6 +115,12 @@ export function useGeneration(): GenState {
       let jobId: string;
       try {
         const res = await generatePage(bookId, pageNo, opts);
+        if (res.status === "skipped" || !res.job_id) {
+          if (!alive.current) return;
+          setStatus("skipped");
+          setError(res.reason ?? "This page isn't part of the story.");
+          return;
+        }
         jobId = res.job_id;
       } catch (e) {
         if (!alive.current) return;
@@ -135,6 +141,7 @@ export function useGeneration(): GenState {
       let jobId: string;
       try {
         const res = await enhanceFrame(bookId, pageNo);
+        if (!res.job_id) throw new Error("Enhance did not start.");
         jobId = res.job_id;
       } catch (e) {
         if (!alive.current) return;

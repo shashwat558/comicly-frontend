@@ -3,25 +3,27 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
-import { 
-    ArrowUpRightIcon,  
-    BoltIcon, 
-    CommandLineIcon, 
-    SparklesIcon, 
+import {
+    ArrowUpRightIcon,
+    BoltIcon,
+    CommandLineIcon,
+    SparklesIcon,
     CpuChipIcon,
     SwatchIcon,
     ServerStackIcon,
     EyeIcon,
     CheckCircleIcon,
 } from "@heroicons/react/24/outline";
-import { motion, useScroll, useTransform, Variants } from "framer-motion";
-import HeroSvgComponent from "@/components/ui/HeroSvgComponent";
+import { motion, Variants } from "framer-motion";
 import { FeatureCard } from "@/components/landing/FeatureCard";
 import { PipelineStep } from "@/components/landing/PipelineStep";
 import { Badge } from "@/components/landing/Badge";
 import { GalleryItem } from "@/components/landing/GalleryItem";
 import { TextScrambleBlur } from "@/components/ui/text-scramble";
 import LoginSVGComponent from "@/components/ui/LoginSVGComponent";
+import { ConsistencyProof } from "@/components/landing/ConsistencyProof";
+import { AsciiBackdrop } from "@/components/landing/AsciiBackdrop";
+import { StyleReel } from "@/components/landing/StyleReel";
 
 // --- Animation Variants ---
 
@@ -38,8 +40,8 @@ const staggerContainer: Variants = {
 
 const fadeInUp: Variants = {
     hidden: { opacity: 0, y: 30 },
-    show: { 
-        opacity: 1, 
+    show: {
+        opacity: 1,
         y: 0,
         transition: {
             type: "spring",
@@ -51,8 +53,8 @@ const fadeInUp: Variants = {
 
 const pulseGlow: Variants = {
     initial: { opacity: 0.5, scale: 1 },
-    animate: { 
-        opacity: [0.5, 0.8, 0.5], 
+    animate: {
+        opacity: [0.5, 0.8, 0.5],
         scale: [1, 1.05, 1],
         transition: {
             duration: 3,
@@ -63,24 +65,16 @@ const pulseGlow: Variants = {
 };
 
 export default function LandingPage() {
-  const { scrollYProgress } = useScroll();
-  const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
-  
   return (
     <div className="min-h-screen bg-background text-foreground font-sans relative overflow-x-hidden selection:bg-primary/20">
-      
+
       {/* Parallax Background */}
-      <motion.div 
-        style={{ y: backgroundY }}
-        className="fixed inset-0 bg-dots-pattern z-0 opacity-20 pointer-events-none" 
-      />
-      
       <div className="fixed inset-0 bg-gradient-to-br from-background via-transparent to-background z-0 pointer-events-none" />
 
       {/* Top Navigation */}
       <nav className="sticky top-0 z-50 w-full px-6 py-4 flex justify-between items-center border-b border-border/40 backdrop-blur-md bg-background/80 supports-[backdrop-filter]:bg-background/50 transition-all duration-300">
         <Link href="/" className="flex items-center gap-2 group cursor-pointer">
-            <motion.div 
+            <motion.div
                 whileHover={{ rotate: 180 }}
                 transition={{ duration: 0.5 }}
                 className="w-8 h-8 bg-primary text-primary-foreground flex items-center justify-center font-bold tracking-tighter shadow-sm shadow-primary/20"
@@ -90,12 +84,26 @@ export default function LandingPage() {
             <span className="font-mono text-sm tracking-[0.2em] font-bold group-hover:text-primary transition-colors">COMICLY</span>
         </Link>
         <div className="hidden md:flex gap-8 text-xs font-mono tracking-widest text-muted-foreground uppercase">
-             {["Library", "Experience", "Community"].map((item) => (
-                <Link key={item} href={`#${item.toLowerCase()}`} className="hover:text-foreground transition-colors relative group">
-                    {item}
-                    <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full"/>
-                </Link>
-             ))}
+             <Link href="/gallery" className="hover:text-foreground transition-colors relative group">
+                Library
+                <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full"/>
+             </Link>
+             <Link href="/how-it-works" className="hover:text-foreground transition-colors relative group">
+                Experience
+                <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full"/>
+             </Link>
+             <Link href="/playground" className="text-primary hover:text-foreground transition-colors relative group">
+                Playground
+                <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full"/>
+             </Link>
+             <Link href="/pricing" className="hover:text-foreground transition-colors relative group">
+                Pricing
+                <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full"/>
+             </Link>
+             <Link href="/faq" className="hover:text-foreground transition-colors relative group">
+                FAQ
+                <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all group-hover:w-full"/>
+             </Link>
         </div>
         <div className="flex gap-4 items-center">
             <ModeToggle />
@@ -104,43 +112,38 @@ export default function LandingPage() {
                     Login
                 </Button>
             </Link>
-            <Link href="/reader/1">
+            <Link href="/playground">
                  <Button variant="outline" className="h-9 px-4 text-xs font-mono uppercase tracking-wider border-border bg-background/50 hover:bg-secondary/50 hover:text-primary hover:border-primary/30 transition-all duration-300">
-                    Enter Dashboard
+                    Try It Free
                  </Button>
             </Link>
         </div>
       </nav>
 
-      
+
 
       {/* Hero Section */}
       <main className="relative z-10 flex flex-col items-center text-center">
-        
-        <motion.div
-            initial={{ opacity: 0, filter: "blur(20px)" }}
-            animate={{ opacity: 0.6, filter: "blur(0px)" }}
-            transition={{ duration: 1.5, ease: "easeOut" }}
-            className="absolute top-1/8 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[-10] w-[800px] h-[800px] pointer-events-none"
-        >
-            <HeroSvgComponent props="w-full h-full text-foreground animate-spin-slow" />
-        </motion.div>
+
+
 
         <section className="container mx-auto px-6 py-24 md:py-32 flex flex-col items-center relative perspective-[1000px]">
-            
+
+            <AsciiBackdrop />
+
             {/* Ambient Glow */}
-            <motion.div 
+            <motion.div
                 variants={pulseGlow}
                 initial="initial"
                 animate="animate"
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" 
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full pointer-events-none"
             />
 
-            <motion.div 
+            <motion.div
                 variants={staggerContainer}
                 initial="hidden"
                 animate="show"
-                className="flex flex-col items-center"
+                className="relative z-10 flex flex-col items-center"
             >
                 {/* Status Badge */}
                 <motion.div variants={fadeInUp} className="mb-8 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-emerald-500 text-[10px] font-mono uppercase tracking-widest">
@@ -158,27 +161,29 @@ export default function LandingPage() {
 
                 <motion.p variants={fadeInUp} className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed font-light font-mono border-l-2 border-primary/20 pl-4 text-left md:text-center md:border-l-0 md:pl-0">
                     <span className="text-primary hidden md:inline">{"// "}</span>
-                    Transform textual stories into cinematic 
+                    Transform textual stories into cinematic
                     visual experiences with zero latency.
                 </motion.p>
 
                 <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 w-full max-w-md mx-auto mb-24 relative z-10">
-                    <Link href="/reader/1" className="w-full group">
+                    <Link href="/playground" className="w-full group">
                         <Button className="w-full h-12 text-sm font-mono uppercase tracking-widest bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center gap-2 rounded-none transition-all duration-300 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.1)] group-hover:translate-x-[2px] group-hover:translate-y-[2px] group-hover:shadow-none hover:ring-2 hover:ring-primary/20">
-                            Initialise Context
+                            Try The Playground
                             <ArrowUpRightIcon className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                         </Button>
                     </Link>
-                    <Button variant="outline" className="w-full h-12 text-sm font-mono uppercase tracking-widest border-border bg-background hover:bg-secondary/50 flex items-center justify-center gap-2 rounded-none transition-colors group">
-                        View Specs
-                        <CommandLineIcon className="w-4 h-4 group-hover:text-primary transition-colors" />
-                    </Button>
+                    <Link href="/how-it-works" className="w-full group">
+                        <Button variant="outline" className="w-full h-12 text-sm font-mono uppercase tracking-widest border-border bg-background hover:bg-secondary/50 flex items-center justify-center gap-2 rounded-none transition-colors group">
+                            View Specs
+                            <CommandLineIcon className="w-4 h-4 group-hover:text-primary transition-colors" />
+                        </Button>
+                    </Link>
                 </motion.div>
             </motion.div>
 
             {/* Feature Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl relative z-10">
-                <FeatureCard 
+                <FeatureCard
                     icon={BoltIcon}
                     title="Instant Visualization"
                     desc="Watch your stories come to life instantly as you read. No waiting—just pure immersion."
@@ -186,7 +191,7 @@ export default function LandingPage() {
                     statLabel="Generation"
                     delay={0.2}
                 />
-                <FeatureCard 
+                <FeatureCard
                     icon={SparklesIcon}
                     title="Seamless Narrative"
                     desc="Our system intelligently tracks plot points and character details to ensure every illustration fits the story perfectly."
@@ -194,7 +199,7 @@ export default function LandingPage() {
                     statLabel="Consistency"
                     delay={0.4}
                 />
-                <FeatureCard 
+                <FeatureCard
                     icon={CpuChipIcon}
                     title="Any Genre, Any Style"
                     desc="Experience your favorite books in any art style you choose, from Japanese Noir to Classic Oil Painting."
@@ -207,7 +212,7 @@ export default function LandingPage() {
 
         {/* Pipeline Architecture Section */}
         <section id="pipeline" className="w-full border-t border-border bg-zinc-50/50 dark:bg-zinc-900/20 py-24 relative overflow-hidden">
-             
+
              {/* Background Decoration */}
              <div className="absolute right-0 top-0 w-1/3 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none" />
 
@@ -215,11 +220,11 @@ export default function LandingPage() {
                 <div className="flex flex-col md:flex-row items-start justify-between mb-16 gap-8">
                     <div className="max-w-xl">
                         <div className="flex items-center gap-2 mb-4">
-                            <motion.div 
-                                initial={{ width: 0 }} 
-                                whileInView={{ width: 32 }} 
+                            <motion.div
+                                initial={{ width: 0 }}
+                                whileInView={{ width: 32 }}
                                 transition={{ duration: 1 }}
-                                className="h-px bg-primary" 
+                                className="h-px bg-primary"
                             />
                             <span className="text-xs font-mono uppercase tracking-widest text-primary">How It Works</span>
                         </div>
@@ -240,7 +245,7 @@ export default function LandingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
                     {/* Connecting Line (Desktop) */}
                     <div className="hidden md:block absolute top-[2.5rem] left-[16%] right-[16%] h-px border-t border-dashed border-muted-foreground/30 z-0 overflow-hidden">
-                        <motion.div 
+                        <motion.div
                             initial={{ x: "-100%" }}
                             whileInView={{ x: "100%" }}
                             transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
@@ -248,25 +253,25 @@ export default function LandingPage() {
                         />
                     </div>
 
-                    <PipelineStep 
-                        step="01" 
-                        title="Upload Book" 
+                    <PipelineStep
+                        step="01"
+                        title="Upload Book"
                         icon={ServerStackIcon}
                         status="Import"
                         desc="Simply upload your favorite EPUB or PDF. We interpret the text to understand the mood and setting."
                         delay={0}
                     />
-                    <PipelineStep 
-                        step="02" 
-                        title="Choose Style" 
+                    <PipelineStep
+                        step="02"
+                        title="Choose Style"
                         icon={EyeIcon}
                         status="Customize"
                         desc="Select how you want to see the story. Minimalist, vibrant, dark, or whimsical—you decide."
                         delay={0.2}
                     />
-                    <PipelineStep 
-                        step="03" 
-                        title="Start Reading" 
+                    <PipelineStep
+                        step="03"
+                        title="Start Reading"
                         icon={SwatchIcon}
                         status="Enjoy"
                         desc="Illustrations appear as you scroll, deepening your immersion and bringing characters to life."
@@ -276,6 +281,31 @@ export default function LandingPage() {
             </div>
         </section>
 
+        <section id="community" className="w-full border-t border-border py-24 bg-zinc-50/50 dark:bg-zinc-900/20">
+            <div className="container mx-auto px-6">
+                <ConsistencyProof />
+            </div>
+        </section>
+
+        <section id="styles" className="w-full border-t border-border py-24">
+            <div className="container mx-auto px-6 max-w-6xl">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                    <div className="max-w-xl">
+                        <div className="flex items-center gap-2 mb-4">
+                            <motion.div initial={{ width: 0 }} whileInView={{ width: 32 }} viewport={{ once: true }} transition={{ duration: 1 }} className="h-px bg-primary" />
+                            <span className="text-xs font-mono uppercase tracking-widest text-primary">Style Lock</span>
+                        </div>
+                        <h2 className="text-3xl md:text-5xl font-bold tracking-tight uppercase leading-none">
+                            One Book, <span className="text-muted-foreground italic font-serif font-light lowercase">Six Eras</span>
+                        </h2>
+                        <p className="text-muted-foreground text-sm font-mono mt-4 leading-relaxed border-l border-border pl-4">
+                            {"// "}page 1 locks a style bible. the remaining 500 pages obey it. hover the cards to see the same scene through each lens.
+                        </p>
+                    </div>
+                </div>
+                <StyleReel />
+            </div>
+        </section>
 
         <section id="output" className="w-full py-24 border-t border-border">
             <div className="container mx-auto px-6 mb-12">
@@ -291,52 +321,54 @@ export default function LandingPage() {
                         <span className="hover:text-foreground cursor-pointer transition-colors">NOIR</span>
                     </div>
                  </div>
-                 
+
                  <div className="flex flex-col md:flex-row justify-between items-end gap-6">
                     <h3 className="text-3xl md:text-5xl font-bold uppercase tracking-tight max-w-xl">
                         Reimagined <br className="hidden md:block" />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-foreground to-muted-foreground">Classics</span>
                     </h3>
-                    <Button variant="ghost" className="group font-mono text-xs uppercase tracking-wider hover:bg-transparent hover:text-primary transition-colors pl-0 md:pl-4">
-                        View Gallery 
-                        <span className="inline-block transition-transform group-hover:translate-x-1 ml-2">-&gt;</span>
-                    </Button>
+                    <Link href="/gallery">
+                        <Button variant="ghost" className="group font-mono text-xs uppercase tracking-wider hover:bg-transparent hover:text-primary transition-colors pl-0 md:pl-4">
+                            View Gallery
+                            <span className="inline-block transition-transform group-hover:translate-x-1 ml-2">-&gt;</span>
+                        </Button>
+                    </Link>
                  </div>
             </div>
-            
-            <motion.div 
+
+            <motion.div
                 initial="hidden"
                 whileInView="show"
                 viewport={{ once: true, margin: "-100px" }}
                 variants={staggerContainer}
                 className="w-full flex flex-col md:flex-row overflow-hidden border-y border-border divide-y md:divide-y-0 md:divide-x divide-border bg-card/5"
             >
-                 <GalleryItem 
-                    label="CYBERPUNK CHRONICLES" 
+                 <GalleryItem
+                    label="CYBERPUNK CHRONICLES"
                     sub="Immersive neon-lit cityscape"
-                    color="bg-purple-500/5 hover:bg-purple-500/10" 
+                    color="bg-purple-500/5 hover:bg-purple-500/10"
                     index={1}
                     image="/landing-example1.png"
                  />
-                 <GalleryItem 
-                    label="DRAGON'S KEEP" 
+                 <GalleryItem
+                    label="DRAGON'S KEEP"
                     sub="Epic scale, magical atmosphere"
-                    color="bg-amber-500/5 hover:bg-amber-500/10" 
+                    color="bg-amber-500/5 hover:bg-amber-500/10"
                     index={2}
                     image="/landing-example2.png"
                  />
-                 <GalleryItem 
-                    label="MIDNIGHT MYSTERY" 
+                 <GalleryItem
+                    label="MIDNIGHT MYSTERY"
                     sub="Shadowy figures, rain-slicked streets"
-                    color="bg-slate-500/5 hover:bg-slate-500/10" 
+                    color="bg-slate-500/5 hover:bg-slate-500/10"
                     index={3}
                     image="/landing-example4.png"
                  />
-                 <GalleryItem 
-                    label="GARDEN OF TOMORROW" 
+                 <GalleryItem
+                    label="GARDEN OF TOMORROW"
                     sub="Utopian vision, lush greenery"
-                    color="bg-emerald-500/5 hover:bg-emerald-500/10" 
-                    className="hidden lg:flex" 
+                    color="bg-emerald-500/5 hover:bg-emerald-500/10"
+                    className="hidden lg:flex"
                     index={4}
                     image="/landing-example3.png"
                  />
@@ -346,7 +378,7 @@ export default function LandingPage() {
         {/* Access / Pricing */}
         <section id="access" className="container mx-auto px-6 py-24 mb-24">
              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24 max-w-6xl mx-auto items-center">
-                 <motion.div 
+                 <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
@@ -359,7 +391,7 @@ export default function LandingPage() {
                      <p className="text-muted-foreground text-lg leading-relaxed mb-8 font-light">
                          Be among the first to experience the future of reading. Sign up for our beta program and help shape the platform.
                      </p>
-                     
+
                      <ul className="space-y-4 font-mono text-sm text-foreground/80 mb-10 border-l border-border pl-6">
                          <li className="flex items-center gap-3 group">
                              <div className="w-1.5 h-1.5 bg-border group-hover:bg-primary transition-colors rounded-full" />
@@ -376,16 +408,20 @@ export default function LandingPage() {
                      </ul>
 
                      <div className="flex gap-4">
-                        <Button className="h-12 px-8 text-sm font-mono uppercase tracking-widest bg-foreground text-background hover:bg-foreground/90 rounded-none w-full md:w-auto shadow-lg hover:shadow-xl transition-all">
-                            Sign Up Free
-                        </Button>
-                        <Button variant="outline" className="h-12 px-8 text-sm font-mono uppercase tracking-widest border-border hover:bg-secondary rounded-none w-full md:w-auto">
-                            Learn More
-                        </Button>
+                        <Link href="/login" className="w-full md:w-auto">
+                            <Button className="h-12 px-8 text-sm font-mono uppercase tracking-widest bg-foreground text-background hover:bg-foreground/90 rounded-none w-full shadow-lg hover:shadow-xl transition-all">
+                                Sign Up Free
+                            </Button>
+                        </Link>
+                        <Link href="/pricing" className="w-full md:w-auto">
+                            <Button variant="outline" className="h-12 px-8 text-sm font-mono uppercase tracking-widest border-border hover:bg-secondary rounded-none w-full">
+                                See Pricing
+                            </Button>
+                        </Link>
                      </div>
                  </motion.div>
 
-                 <motion.div 
+                 <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
@@ -395,19 +431,19 @@ export default function LandingPage() {
                      <div className="absolute top-0 right-0 p-2 bg-primary text-primary-foreground text-[10px] font-mono uppercase z-10">
                          Limited Time
                      </div>
-                     <motion.div 
-                        animate={{ 
+                     <motion.div
+                        animate={{
                             scale: [1, 1.2, 1],
                             opacity: [0.3, 0.6, 0.3]
                         }}
                         transition={{ duration: 5, repeat: Infinity }}
-                        className="absolute -right-20 -top-20 w-40 h-40 bg-primary/10 rounded-full blur-3xl group-hover:opacity-100 opacity-50" 
+                        className="absolute -right-20 -top-20 w-40 h-40 bg-primary/10 rounded-full blur-3xl group-hover:opacity-100 opacity-50"
                     />
-                     
+
                      <span className="font-mono text-xs text-muted-foreground uppercase tracking-widest block mb-4">Beta Access</span>
                      <div className="text-6xl font-bold mb-2 tracking-tighter text-foreground">$0<span className="text-xl text-muted-foreground font-normal tracking-normal ml-2">/mo</span></div>
                      <p className="text-xs text-muted-foreground mb-8 font-mono bg-secondary/50 inline-block px-2 py-1 rounded">No Credit Card Required</p>
-                     
+
                      <div className="space-y-4 border-t border-border pt-6">
                          {["Books: Unlimited", "Library: Cloud Sync", "Support: Priority", "Styles: All Access"].map((spec, i) => (
                              <div key={i} className="flex justify-between text-sm font-mono text-muted-foreground group-hover:text-foreground transition-colors">
@@ -419,9 +455,9 @@ export default function LandingPage() {
                  </motion.div>
              </div>
         </section>
-        
+
       </main>
-      
+
 
       {/* Decorative Bottom Bar */}
       <footer className="border-t border-border/40 py-12 relative z-10 bg-background text-[10px] font-mono uppercase tracking-widest">
@@ -433,11 +469,11 @@ export default function LandingPage() {
                 </span>
                 <span className="text-muted-foreground">© 2026 // Neural Narrative Systems</span>
             </div>
-            
+
             <div className="flex gap-8 text-muted-foreground">
-                <Link href="#" className="hover:text-primary transition-colors">Documentation</Link>
-                <Link href="#" className="hover:text-primary transition-colors">GitHub</Link>
-                <Link href="#" className="hover:text-primary transition-colors">Twitter</Link>
+                <Link href="/how-it-works" className="hover:text-primary transition-colors">How It Works</Link>
+                <Link href="/gallery" className="hover:text-primary transition-colors">Gallery</Link>
+                <Link href="/faq" className="hover:text-primary transition-colors">FAQ</Link>
             </div>
 
             <div className="flex gap-6 text-muted-foreground bg-secondary/10 px-4 py-2 rounded-full border border-border">

@@ -20,6 +20,7 @@ export interface BookDetail extends BookListItem {
   style_lock: StyleLock | null;
   kind: string;
   has_source: boolean;
+  story_start_page?: number | null;
 }
 
 export interface PageOut {
@@ -27,7 +28,18 @@ export interface PageOut {
   text: string;
   tokens: number;
   pdf_page: number | null;
+  kind?: PageKind | null;
+  kind_reason?: string | null;
 }
+
+export type PageKind = "story" | "front_matter" | "contents" | "back_matter" | "blank";
+
+export const PAGE_KIND_LABELS: Record<Exclude<PageKind, "story">, string> = {
+  front_matter: "Front matter",
+  contents: "Table of contents",
+  back_matter: "Back matter",
+  blank: "Blank page",
+};
 
 export interface FrameOut {
   page_no: number;
@@ -57,10 +69,12 @@ export interface CharacterOut {
 }
 
 export interface GenerateResponse {
-  job_id: string;
+  job_id: string | null;
   book_id: string;
   page_no: number;
   status: string;
+  page_kind?: PageKind | null;
+  reason?: string | null;
 }
 
 export interface AuthUser {
@@ -85,7 +99,8 @@ export type JobStage =
   | "hero"
   | "saving"
   | "done"
-  | "error";
+  | "error"
+  | "skipped";
 
 export interface JobEvent {
   job_id: string;

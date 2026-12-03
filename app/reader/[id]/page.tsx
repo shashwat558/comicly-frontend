@@ -3,15 +3,22 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { PdfPane } from "@/components/reader/PdfPane";
+import dynamic from "next/dynamic";
 import { ReaderTextPane } from "@/components/reader/ReaderTextPane";
 import { ReaderVisualPane } from "@/components/reader/ReaderVisualPane";
 import { getBook, getFrame, getSourceUrl, listPages } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-client";
-import type { BookDetail, FrameOut, PageOut } from "@/lib/comicly-types";
+import { PAGE_KIND_LABELS, type BookDetail, type FrameOut, type PageOut } from "@/lib/comicly-types";
+import type { NonStoryInfo } from "@/components/reader/NonStoryNotice";
 import { useGeneration } from "@/lib/use-generation";
 
 const PAGE_SIZE = 100;
+
+// pdf.js touches `window` at import time, so the PDF pane is client-only.
+const PdfPane = dynamic(
+  () => import("@/components/reader/PdfPane").then((m) => m.PdfPane),
+  { ssr: false },
+);
 
 export const STAGE_LABELS: Record<string, string> = {
   queued: "Queued…",
@@ -25,6 +32,7 @@ export const STAGE_LABELS: Record<string, string> = {
   saving: "Saving…",
   done: "Done",
   error: "Failed",
+  skipped: "Not part of the story",
   idle: "Idle",
 };
 
@@ -145,7 +153,13 @@ export default function ReaderPage() {
   };
 
   const handleVisualize = () => {
-    gen.run(bookId, currentPage + 1, { quality: qualitySel, panels: panelsSel });
+    // If a frame already exists for this page, re-running means the user
+    // wants a fresh render (different panels/quality or a re-roll), so force.
+    gen.run(bookId, currentPage + 1, {
+      quality: qualitySel,
+      panels: panelsSel,
+      force: !!frames[currentPage + 1],
+    });
   };
 
   const handleEnhance = () => {
@@ -173,10 +187,31 @@ export default function ReaderPage() {
 
   const pageNo = currentPage + 1;
   const currentImage = gen.imageUrl ?? frames[pageNo] ?? null;
-  const busy = gen.status !== "idle" && gen.status !== "done" && gen.status !== "error";
+  const busy =
+    gen.status !== "idle" && gen.status !== "done" && gen.status !== "error" && gen.status !== "skipped";
   const meta = frameMeta[pageNo] ?? null;
   const showPdf = book?.kind === "pdf" && !!sourceUrl;
   const pdfPage = pages[currentPage]?.pdf_page ?? pageNo;
+
+  const pageKind = pages[currentPage]?.kind ?? null;
+  const storyStart = book?.story_start_page ?? null;
+  const isNonStory = (!!pageKind && pageKind !== "story") || gen.status === "skipped";
+  const nonStory: NonStoryInfo | null = isNonStory
+    ? {
+        label:
+          pageKind && pageKind !== "story" ? PAGE_KIND_LABELS[pageKind] : "Not part of the story",
+        reason: pages[currentPage]?.kind_reason ?? (gen.status === "skipped" ? gen.error : null),
+        storyStart: storyStart && storyStart !== pageNo ? storyStart : null,
+        onJump: () => {
+          if (storyStart) {
+            setCurrentPage(Math.min(Math.max(storyStart - 1, 0), pages.length - 1));
+            gen.reset();
+          }
+        },
+        onForce: () =>
+          gen.run(bookId, pageNo, { quality: qualitySel, panels: panelsSel, force: true }),
+      }
+    : null;
 
   return (
     <div className="h-screen w-full bg-background text-foreground flex overflow-hidden font-sans selection:bg-primary/20">
@@ -196,6 +231,7 @@ export default function ReaderPage() {
           onPrev={handlePrev}
           onNext={handleNext}
           onVisualize={handleVisualize}
+          nonStory={nonStory}
         />
       ) : (
         <ReaderTextPane
@@ -208,6 +244,7 @@ export default function ReaderPage() {
           onPrev={handlePrev}
           onNext={handleNext}
           onVisualize={handleVisualize}
+          nonStory={nonStory}
         />
       )}
 

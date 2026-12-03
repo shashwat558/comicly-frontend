@@ -13,6 +13,7 @@ import {
   MagnifyingGlassPlusIcon,
 } from "@heroicons/react/24/outline";
 import { Button } from "@/components/ui/button";
+import { NonStoryNotice, type NonStoryInfo } from "./NonStoryNotice";
 
 if (typeof window !== "undefined") {
   pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
@@ -30,6 +31,7 @@ interface PdfPaneProps {
   onPrev: () => void;
   onNext: () => void;
   onVisualize: () => void;
+  nonStory?: NonStoryInfo | null;
 }
 
 export function PdfPane({
@@ -44,6 +46,7 @@ export function PdfPane({
   onPrev,
   onNext,
   onVisualize,
+  nonStory,
 }: PdfPaneProps) {
   const showRetry = !!genError && !currentImage;
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -192,14 +195,17 @@ export function PdfPane({
           </Button>
         </div>
 
+        {nonStory && !currentImage && !isProcessing ? (
+          <NonStoryNotice {...nonStory} />
+        ) : (
         <Button
           onClick={onVisualize}
-          disabled={isProcessing || (!!currentImage && !showRetry)}
+          disabled={isProcessing}
           className={`h-10 px-8 font-mono text-xs uppercase tracking-widest rounded-none transition-all flex items-center gap-2 shadow-sm
-              ${!!currentImage && !showRetry
-                ? 'bg-secondary text-muted-foreground cursor-not-allowed border border-transparent'
-                : showRetry
+              ${showRetry
                 ? 'bg-red-500 text-white hover:bg-red-600'
+                : !!currentImage
+                ? 'bg-secondary text-foreground/80 border border-border hover:bg-primary hover:text-primary-foreground'
                 : 'bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-primary/20 hover:scale-[1.02]'
               }
           `}
@@ -212,7 +218,7 @@ export function PdfPane({
           ) : !!currentImage && !showRetry ? (
             <>
               <span className="w-2 h-2 bg-emerald-500 rounded-full" />
-              Rendered
+              Regenerate
             </>
           ) : showRetry ? (
             <>
@@ -226,6 +232,7 @@ export function PdfPane({
             </>
           )}
         </Button>
+        )}
       </div>
       {showRetry && (
         <p className="px-4 pb-2 font-mono text-[10px] text-red-500 leading-relaxed">{genError}</p>

@@ -5,6 +5,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import { SparklesIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { NonStoryNotice, type NonStoryInfo } from "./NonStoryNotice";
 
 interface ReaderTextPaneProps {
     pages: string[];
@@ -16,9 +17,10 @@ interface ReaderTextPaneProps {
     onPrev: () => void;
     onNext: () => void;
     onVisualize: () => void;
+    nonStory?: NonStoryInfo | null;
 }
 
-export function ReaderTextPane({ pages, currentPage, isProcessing, currentImage, genError, bookTitle, onPrev, onNext, onVisualize }: ReaderTextPaneProps) {
+export function ReaderTextPane({ pages, currentPage, isProcessing, currentImage, genError, bookTitle, onPrev, onNext, onVisualize, nonStory }: ReaderTextPaneProps) {
     const showRetry = !!genError && !currentImage;
     return (
         <div className="w-full lg:w-[40%] border-r border-border bg-background/50 backdrop-blur-sm flex flex-col relative z-10 flex-shrink-0">
@@ -90,14 +92,17 @@ export function ReaderTextPane({ pages, currentPage, isProcessing, currentImage,
                 </Button>
             </div>
 
+            {nonStory && !currentImage && !isProcessing ? (
+                <NonStoryNotice {...nonStory} />
+            ) : (
             <Button
                 onClick={onVisualize}
-                disabled={isProcessing || (!!currentImage && !showRetry)}
+                disabled={isProcessing}
                 className={`h-10 px-8 font-mono text-xs uppercase tracking-widest rounded-none transition-all flex items-center gap-2 shadow-sm
-                    ${!!currentImage && !showRetry
-                        ? 'bg-secondary text-muted-foreground cursor-not-allowed border border-transparent'
-                        : showRetry
+                    ${showRetry
                         ? 'bg-red-500 text-white hover:bg-red-600'
+                        : !!currentImage
+                        ? 'bg-secondary text-foreground/80 border border-border hover:bg-primary hover:text-primary-foreground'
                         : 'bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-primary/20 hover:scale-[1.02]'
                     }
                 `}
@@ -110,7 +115,7 @@ export function ReaderTextPane({ pages, currentPage, isProcessing, currentImage,
                 ) : !!currentImage && !showRetry ? (
                     <>
                         <span className="w-2 h-2 bg-emerald-500 rounded-full" />
-                        Rendered
+                        Regenerate
                     </>
                 ) : showRetry ? (
                     <>
@@ -124,6 +129,7 @@ export function ReaderTextPane({ pages, currentPage, isProcessing, currentImage,
                     </>
                 )}
             </Button>
+            )}
             {showRetry && (
                 <p className="font-mono text-[10px] text-red-500 max-w-[220px] leading-relaxed">{genError}</p>
             )}

@@ -130,6 +130,192 @@
   }
 }
 
+/* Hero butterfly field */
+.butterfly-field {
+  perspective: 1000px;
+}
+
+.moth {
+  position: absolute;
+  opacity: calc(var(--moth-opacity, 0.8) * 0.62);
+  filter: drop-shadow(0 14px 24px rgba(15, 23, 42, 0.13));
+  transform: rotate(var(--moth-tilt, 0deg)) scaleX(var(--moth-flip, 1));
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.dark .moth {
+  opacity: var(--moth-opacity, 0.8);
+  filter: drop-shadow(0 0 10px rgba(214, 232, 255, 0.35))
+    drop-shadow(0 0 34px rgba(150, 195, 255, 0.18));
+}
+
+.moth--a {
+  aspect-ratio: 833 / 464;
+}
+
+.moth--b {
+  aspect-ratio: 743 / 362;
+}
+
+.moth__drift,
+.moth__flutter {
+  width: 100%;
+  height: 100%;
+}
+
+.moth__drift {
+  animation: moth-drift-a var(--drift-duration, 40s) ease-in-out infinite
+    alternate;
+  animation-delay: var(--drift-delay, 0s);
+  will-change: transform;
+}
+
+.moth__drift--b {
+  animation-name: moth-drift-b;
+}
+
+.moth__flutter {
+  animation: moth-bob 8s ease-in-out infinite;
+  animation-delay: var(--flap-delay, 0s);
+}
+
+.moth__flap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.moth__wing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(1) invert(1) contrast(1.1) brightness(0.96);
+  animation: moth-flap var(--flap-duration, 1.6s) cubic-bezier(0.45, 0, 0.55, 1)
+    infinite;
+  animation-delay: var(--flap-delay, 0s);
+  will-change: transform;
+}
+
+.dark .moth__wing {
+  filter: none;
+}
+
+.moth__wing--l {
+  clip-path: inset(0 50% 0 0);
+  transform-origin: 100% 50%;
+}
+
+.moth__wing--r {
+  clip-path: inset(0 0 0 50%);
+  transform-origin: 0% 50%;
+}
+
+@keyframes moth-flap {
+  0%,
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+  38% {
+    transform: scaleX(0.86) scaleY(1.006);
+  }
+  55% {
+    transform: scaleX(0.94) scaleY(1.003);
+  }
+  76% {
+    transform: scaleX(0.8) scaleY(1.008);
+  }
+}
+
+@keyframes moth-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-6px) rotate(1.2deg);
+  }
+  65% {
+    transform: translateY(4px) rotate(-1deg);
+  }
+}
+
+@keyframes moth-drift-a {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  22% {
+    transform: translate3d(
+        calc(var(--ax, 0px) * 0.55),
+        calc(var(--ay, 0px) * -0.7),
+        0
+      )
+      rotate(5deg);
+  }
+  48% {
+    transform: translate3d(
+        var(--ax, 0px),
+        calc(var(--ay, 0px) * 0.3),
+        0
+      )
+      rotate(-3deg);
+  }
+  74% {
+    transform: translate3d(
+        calc(var(--ax, 0px) * 0.25),
+        calc(var(--ay, 0px) * -1),
+        0
+      )
+      rotate(4deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes moth-drift-b {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  28% {
+    transform: translate3d(
+        calc(var(--ax, 0px) * -0.6),
+        calc(var(--ay, 0px) * -0.4),
+        0
+      )
+      rotate(-4deg);
+  }
+  52% {
+    transform: translate3d(
+        calc(var(--ax, 0px) * -0.2),
+        var(--ay, 0px),
+        0
+      )
+      rotate(3deg);
+  }
+  80% {
+    transform: translate3d(
+        calc(var(--ax, 0px) * 0.8),
+        calc(var(--ay, 0px) * 0.2),
+        0
+      )
+      rotate(-2deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moth__drift,
+  .moth__flutter,
+  .moth__wing {
+    animation: none !important;
+  }
+}
+
 
 ::view-transition-group(root) {
   animation-duration: 1.5s;
@@ -169,3 +355,5 @@
     clip-path: polygon(171% 50%, 50% 171%, -50% 71%, 50% -71%);
   }
 }
+
+
